@@ -265,6 +265,18 @@
                 sponsorLogo: 590
             };
 
+            function escapeHtml(value) {
+                return String(value).replace(/[&<>"']/g, function(character) {
+                    return {
+                        '&': '&amp;',
+                        '<': '&lt;',
+                        '>': '&gt;',
+                        '"': '&quot;',
+                        "'": '&#039;'
+                    }[character];
+                });
+            }
+
             // ===== СОСТОЯНИЕ ДЛЯ РАЗНЫХ АРТИКУЛОВ =====
             const itemsState = {
                 '120050': {
@@ -369,7 +381,7 @@
                 newPlayer.className = 'player-card';
                 newPlayer.innerHTML = `
                     <div class="player-header">
-                        <span class="player-name">Игрок ${playerNumber}</span>
+                        <input class="field-input player-name-input" type="text" maxlength="20" value="" aria-label="Имя игрока">
                         <button class="player-delete ${playerNumber > 1 ? 'active' : ''}" ${playerNumber === 1 ? 'disabled' : ''}>
                             <i data-feather="trash-2"></i>
                         </button>
@@ -407,16 +419,19 @@
                     <!-- Вторая строка: Фамилия, Большой номер, Малый номер -->
                     <div class="player-row">
                         <div class="field-group">
-                            <label class="field-label">Фамилия/команда (290 ₽)</label>
+                            <label class="field-label">Фамилия/команда</label>
+                            <div class="price-badge">290 ₽</div>
                             <input class="field-input ${isShorts ? 'disabled-field' : ''}" type="text" placeholder="Введите фамилию" maxlength="12" value="${player.surname || ''}" ${isShorts ? 'disabled' : ''}>
                         </div>
                         <div class="field-group">
-                            <label class="field-label">Большой номер (190 ₽)</label>
+                            <label class="field-label">Большой номер</label>
+                            <div class="price-badge">190 ₽</div>
                             <input class="field-input number-input ${isShorts ? 'disabled-field' : ''}" type="text" inputmode="numeric" pattern="\\d*" placeholder="0-99" value="${player.bigNumber || ''}" ${isShorts ? 'disabled' : ''}>
                             <div class="input-hint">только цифры</div>
                         </div>
                         <div class="field-group">
-                            <label class="field-label">Малый номер (150 ₽)</label>
+                            <label class="field-label">Малый номер</label>
+                            <div class="price-badge">150 ₽</div>
                             <input class="field-input number-input" type="text" inputmode="numeric" pattern="\\d*" placeholder="0-99" value="${player.smallNumber || ''}">
                             <div class="input-hint">только цифры</div>
                         </div>
@@ -427,19 +442,23 @@
                         <div class="checkbox-group">
                             <label class="checkbox-label">
                                 <input type="checkbox" class="logo-checkbox team-logo" data-player="${playerNumber}" ${player.teamLogo ? 'checked' : ''}>
-                                <span>Логотип команды (320 ₽)</span>
+                                <span class="checkbox-copy"><span>Логотип команды</span><span class="price-badge">320 ₽</span></span>
                             </label>
                         </div>
                         <div class="checkbox-group">
                             <label class="checkbox-label">
                                 <input type="checkbox" class="logo-checkbox sponsor-logo" data-player="${playerNumber}" ${player.sponsorLogo ? 'checked' : ''}>
-                                <span>Большой логотип (590 ₽)</span>
+                                <span class="checkbox-copy"><span>Большой логотип</span><span class="price-badge">590 ₽</span></span>
                             </label>
                         </div>
                     </div>
                 `;
                 
                 playersContainer.appendChild(newPlayer);
+                const playerNameInput = newPlayer.querySelector('.player-name-input');
+                if (playerNameInput) {
+                    playerNameInput.value = player.name || `Игрок ${playerNumber}`;
+                }
                 
                 // Добавляем обработчики для чекбоксов
                 const teamLogoCheckbox = newPlayer.querySelector('.team-logo');
@@ -473,8 +492,10 @@
                     const smallNumberInput = card.querySelector('.player-row:nth-child(3) .field-group:nth-child(3) input');
                     const teamLogoCheckbox = card.querySelector('.team-logo');
                     const sponsorLogoCheckbox = card.querySelector('.sponsor-logo');
+                    const playerNameInput = card.querySelector('.player-name-input');
                     
                     players.push({
+                        name: playerNameInput ? playerNameInput.value : '',
                         size: sizeSelect ? sizeSelect.value : '',
                         color: colorSelect ? colorSelect.value : 'white',
                         surname: surnameInput ? surnameInput.value : '',
@@ -529,9 +550,9 @@
             function updatePlayerNumbers() {
                 const players = document.querySelectorAll('.player-card');
                 players.forEach((player, index) => {
-                    const nameEl = player.querySelector('.player-name');
-                    if (nameEl) {
-                        nameEl.textContent = `Игрок ${index + 1}`;
+                    const nameInput = player.querySelector('.player-name-input');
+                    if (nameInput && /^Игрок \d+$/.test(nameInput.value)) {
+                        nameInput.value = `Игрок ${index + 1}`;
                     }
                 });
             }
@@ -568,7 +589,7 @@
                 newPlayer.className = 'player-card';
                 newPlayer.innerHTML = `
                     <div class="player-header">
-                        <span class="player-name">Игрок ${newPlayerNumber}</span>
+                        <input class="field-input player-name-input" type="text" maxlength="20" value="" aria-label="Имя игрока">
                         <button class="player-delete ${newPlayerNumber > 1 ? 'active' : ''}" ${newPlayerNumber === 1 ? 'disabled' : ''}>
                             <i data-feather="trash-2"></i>
                         </button>
@@ -606,16 +627,19 @@
                     <!-- Вторая строка: Фамилия, Большой номер, Малый номер -->
                     <div class="player-row">
                         <div class="field-group">
-                            <label class="field-label">Фамилия/команда (290 ₽)</label>
+                            <label class="field-label">Фамилия/команда</label>
+                            <div class="price-badge">290 ₽</div>
                             <input class="field-input ${isShorts ? 'disabled-field' : ''}" type="text" placeholder="Введите фамилию" maxlength="12" value="" ${isShorts ? 'disabled' : ''}>
                         </div>
                         <div class="field-group">
-                            <label class="field-label">Большой номер (190 ₽)</label>
+                            <label class="field-label">Большой номер</label>
+                            <div class="price-badge">190 ₽</div>
                             <input class="field-input number-input ${isShorts ? 'disabled-field' : ''}" type="text" inputmode="numeric" pattern="\\d*" placeholder="0-99" value="" ${isShorts ? 'disabled' : ''}>
                             <div class="input-hint">только цифры</div>
                         </div>
                         <div class="field-group">
-                            <label class="field-label">Малый номер (150 ₽)</label>
+                            <label class="field-label">Малый номер</label>
+                            <div class="price-badge">150 ₽</div>
                             <input class="field-input number-input" type="text" inputmode="numeric" pattern="\\d*" placeholder="0-99" value="">
                             <div class="input-hint">только цифры</div>
                         </div>
@@ -626,19 +650,23 @@
                         <div class="checkbox-group">
                             <label class="checkbox-label">
                                 <input type="checkbox" class="logo-checkbox team-logo">
-                                <span>Логотип команды (320 ₽)</span>
+                                <span class="checkbox-copy"><span>Логотип команды</span><span class="price-badge">320 ₽</span></span>
                             </label>
                         </div>
                         <div class="checkbox-group">
                             <label class="checkbox-label">
                                 <input type="checkbox" class="logo-checkbox sponsor-logo">
-                                <span>Большой логотип (590 ₽)</span>
+                                <span class="checkbox-copy"><span>Большой логотип</span><span class="price-badge">590 ₽</span></span>
                             </label>
                         </div>
                     </div>
                 `;
                 
                 playersContainer.appendChild(newPlayer);
+                const playerNameInput = newPlayer.querySelector('.player-name-input');
+                if (playerNameInput) {
+                    playerNameInput.value = `Игрок ${newPlayerNumber}`;
+                }
                 feather.replace();
                 
                 // Добавляем обработчики для чекбоксов
@@ -740,7 +768,7 @@
                         if (!hasPlayerServices) return;
                         
                         html += `<div class="confirm-player-item">`;
-                        html += `<div class="confirm-player-name">Игрок ${index + 1} ${player.size ? '(размер ' + player.size + ')' : ''}</div>`;
+                        html += `<div class="confirm-player-name">${escapeHtml(player.name || `Игрок ${index + 1}`)} ${player.size ? '(размер ' + player.size + ')' : ''}</div>`;
                         html += `<div class="confirm-player-details">`;
                         
                         let playerTotal = 0;
