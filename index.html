@@ -859,5 +859,38 @@
             });
         });
     </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const productImages = {
+                '120050': 'green.jpg',
+                '120222': 'black.jpg'
+            };
+
+            document.querySelectorAll('.cart-item-horizontal').forEach(function(item) {
+                const image = item.querySelector('img');
+                const article = item.dataset.art;
+                if (image && article && productImages[article]) {
+                    image.src = productImages[article];
+                }
+            });
+
+            const locationImage = document.querySelector('.location-image');
+            if (locationImage) {
+                locationImage.src = 'pic1.png';
+            }
+
+            const addToCartButton = document.getElementById('addToCartBtn');
+            if (addToCartButton) {
+                addToCartButton.addEventListener('click', function() {
+                    setTimeout(function() {
+                        document.querySelectorAll('.confirm-item-image img').forEach(function(image) {
+                            if (image.alt.includes('Футболка')) image.src = 'green.jpg';
+                            if (image.alt.includes('Шорты')) image.src = 'black.jpg';
+                        });
+                    }, 0);
+                });
+            }
+        });
+    </script>
 </body>
 </html>
